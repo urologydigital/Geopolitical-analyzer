@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geopolitical Risk Analyzer - Crypto & Commodities</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #e2e8f0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            margin-bottom: 30px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        h1 {
+            background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 1.1em;
+        }
+
+        .alert-banner {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            padding: 15px 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid rgba(255,255,255,0.2);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(220, 38, 38, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(220, 38, 38, 0.6); }
+        }
+
+        .alert-icon {
+            font-size: 2em;
+        }
+
+        .risk-level {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 1.1em;
+            margin: 0 10px;
+        }
+
+        .risk-critical { background: #dc2626; color: white; }
+        .risk-high { background: #f97316; color: white; }
+        .risk-moderate { background: #eab308; color: #1e293b; }
+        .risk-low { background: #22c55e; color: white; }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #1e293b 0%, #1e293b 100%);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            border-color: rgba(245, 158, 11, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(255,255,255,0.1);
+        }
+
+        .card-title {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #f59e0b;
+        }
+
+        .impact-badge {
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .impact-critical { background: rgba(220, 38, 38, 0.2); color: #fca5a5; border: 1px solid #dc2626; }
+        .impact-high { background: rgba(249, 115, 22, 0.2); color: #fdba74; border: 1px solid #f97316; }
+        .impact-moderate { background: rgba(234, 179, 8, 0.2); color: #fde047; border: 1px solid #eab308; }
+        .impact-low { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid #22c55e; }
+
+        .event-list {
+            margin: 15px 0;
+        }
+
+        .event-item {
+            background: rgba(15, 23, 42, 0.6);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border-left: 4px solid;
+        }
+
+        .event-critical { border-left-color: #dc2626; }
+        .event-high { border-left-color: #f97316; }
+        .event-moderate { border-left-color: #eab308; }
+        .event-low { border-left-color: #22c55e; }
+
+        .event-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .event-title {
+            font-weight: 600;
+            font-size: 1.05em;
+        }
+
+        .event-time {
+            color: #94a3b8;
+            font-size: 0.9em;
+        }
+
+        .event-description {
+            color: #cbd5e1;
+            font-size: 0.95em;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .impact-prediction {
+            background: rgba(59, 130, 246, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .prediction-header {
+            font-weight: 600;
+            color: #60a5fa;
+            margin-bottom: 8px;
+        }
+
+        .prediction-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+            font-size: 0.95em;
+        }
+
+        .prediction-asset {
+            color: #cbd5e1;
+        }
+
+        .prediction-direction {
+            font-weight: 600;
+        }
+
+        .up { color: #22c55e; }
+        .down { color: #ef4444; }
+        .neutral { color: #eab308; }
+
+        .section-title {
+            font-size: 1.8em;
+            color: #f59e0b;
+            margin: 30px 0 20px 0;
+            font-weight: 800;
+        }
+
+        .analysis-card {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .region-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .region-card {
+            background: rgba(15, 23, 42, 0.6);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .region-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .region-name {
+            font-size: 1.3em;
+            font-weight: 700;
+        }
+
+        .risk-meter {
+            width: 100%;
+            height: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .risk-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 1s ease;
+        }
+
+        .risk-fill-critical { background: linear-gradient(90deg, #dc2626, #991b1b); }
+        .risk-fill-high { background: linear-gradient(90deg, #f97316, #ea580c); }
+        .risk-fill-moderate { background: linear-gradient(90deg, #eab308, #ca8a04); }
+        .risk-fill-low { background: linear-gradient(90deg, #22c55e, #16a34a); }
+
+        .commodity-impact {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .commodity-box {
+            background: rgba(15, 23, 42, 0.4);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .commodity-name {
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .commodity-change {
+            font-size: 1.5em;
+            font-weight: 700;
+        }
+
+        .help-box {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .help-title {
+            font-weight: 700;
+            color: #60a5fa;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .help-text {
+            color: #cbd5e1;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌍 Geopolitical Risk Analyzer</h1>
+            <p class="subtitle">Real-time impact prediction for Crypto & Commodities</p>
+        </header>
+
+        <div class="alert-banner">
+            <div class="alert-icon">⚠️</div>
+            <div>
+                <strong>Current Global Risk Level:</strong>
+                <span class="risk-level risk-high" id="globalRisk">HIGH</span>
+                <div style="margin-top: 5px; font-size: 0.9em;">Multiple active geopolitical tensions affecting markets</div>
+            </div>
+        </div>
+
+        <h2 class="section-title">📰 Active Geopolitical Events</h2>
+        
+        <div class="dashboard" id="activeEvents">
+            <!-- Events will be populated here -->
+        </div>
+
+        <h2 class="section-title">🗺️ Regional Risk Assessment</h2>
+        
+        <div class="region-grid" id="regionalRisk">
+            <!-- Regional risks will be populated here -->
+        </div>
+
+        <h2 class="section-title">💰 Predicted Market Impact</h2>
+        
+        <div class="analysis-card">
+            <h3 style="color: #60a5fa; margin-bottom: 20px; font-size: 1.5em;">Cryptocurrency Impact Forecast</h3>
+            <div class="commodity-impact" id="cryptoImpact">
+                <!-- Crypto predictions will be populated here -->
+            </div>
+        </div>
+
+        <div class="analysis-card">
+            <h3 style="color: #f59e0b; margin-bottom: 20px; font-size: 1.5em;">Commodity Impact Forecast</h3>
+            <div class="commodity-impact" id="commodityImpact">
+                <!-- Commodity predictions will be populated here -->
+            </div>
+        </div>
+
+        <h2 class="section-title">📊 How to Use This Tool</h2>
+        
+        <div class="help-box">
+            <div class="help-title">Understanding Geopolitical Risk</div>
+            <div class="help-text">
+                <p><strong>What this tool does:</strong> Analyzes current geopolitical events (wars, sanctions, trade disputes, elections, etc.) and predicts their impact on cryptocurrency and commodity prices.</p>
+                <br>
+                <p><strong>How predictions work:</strong></p>
+                <ul style="margin-left: 20px; margin-top: 10px; line-height: 1.8;">
+                    <li><strong>Risk-on events</strong> (peace deals, trade agreements) → Crypto UP, Safe havens DOWN</li>
+                    <li><strong>Risk-off events</strong> (wars, sanctions) → Crypto DOWN, Gold/Oil UP</li>
+                    <li><strong>Regional conflicts</strong> → Affect specific commodities (oil from Middle East, wheat from Ukraine)</li>
+                    <li><strong>Sanctions</strong> → Sometimes boost crypto as alternative payment method</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="help-box">
+            <div class="help-title">🎯 Trading Strategies Based on Geopolitical Events</div>
+            <div class="help-text">
+                <p><strong>War/Military Conflict:</strong></p>
+                <ul style="margin-left: 20px; margin-top: 5px;">
+                    <li>✅ BUY: Gold, Oil, Defense stocks</li>
+                    <li>❌ SELL/REDUCE: Crypto (initially), Emerging market assets</li>
+                    <li>⏰ Timeline: Impact immediate (within hours)</li>
+                </ul>
+                <br>
+                <p><strong>Economic Sanctions:</strong></p>
+                <ul style="margin-left: 20px; margin-top: 5px;">
+                    <li>✅ BUY: Bitcoin (alternative payment system), Gold</li>
+                    <li>❌ SELL: Affected country's assets, Related commodities</li>
+                    <li>⏰ Timeline: 24-48 hours for full impact</li>
+                </ul>
+                <br>
+                <p><strong>Trade War/Tariffs:</strong></p>
+                <ul style="margin-left: 20px; margin-top: 5px;">
+                    <li>✅ BUY: Gold, Domestic alternatives</li>
+                    <li>❌ SELL: Export-dependent assets</li>
+                    <li>⏰ Timeline: Days to weeks (gradual)</li>
+                </ul>
+                <br>
+                <p><strong>Elections (Major economies):</strong></p>
+                <ul style="margin-left: 20px; margin-top: 5px;">
+                    <li>✅ BUY: After uncertainty resolves (rally)</li>
+                    <li>⏸️ WAIT: During pre-election volatility</li>
+                    <li>⏰ Timeline: Weeks before, days after</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simulated geopolitical events database
+        // In production, this would come from news APIs, government alerts, etc.
+        const geopoliticalEvents = [
+            {
+                id: 1,
+                region: 'Middle East',
+                title: 'Red Sea Shipping Disruptions',
+                severity: 'high',
+                description: 'Ongoing attacks on commercial shipping in the Red Sea causing supply chain disruptions. 12% of global trade passes through this route.',
+                time: '2 hours ago',
+                impact: {
+                    'Oil': { direction: 'up', magnitude: '+8%', reasoning: 'Shipping costs increase, supply concerns' },
+                    'Gold': { direction: 'up', magnitude: '+3%', reasoning: 'Safe haven demand' },
+                    'Bitcoin': { direction: 'down', magnitude: '-2%', reasoning: 'Risk-off sentiment initially' },
+                    'Ethereum': { direction: 'down', magnitude: '-3%', reasoning: 'Following crypto market sentiment' }
+                }
+            },
+            {
+                id: 2,
+                region: 'Europe',
+                title: 'EU Announces New Crypto Regulations',
+                severity: 'moderate',
+                description: 'European Union finalizing MiCA regulations for cryptocurrency markets. Implementation within 6 months.',
+                time: '5 hours ago',
+                impact: {
+                    'Bitcoin': { direction: 'neutral', magnitude: '±2%', reasoning: 'Regulatory clarity long-term positive, short-term uncertainty' },
+                    'Ethereum': { direction: 'up', magnitude: '+4%', reasoning: 'Compliance-ready, institutional adoption' },
+                    'Altcoins': { direction: 'down', magnitude: '-5%', reasoning: 'Non-compliant projects at risk' }
+                }
+            },
+            {
+                id: 3,
+                region: 'Asia-Pacific',
+                title: 'China-Taiwan Tensions Escalate',
+                severity: 'critical',
+                description: 'Increased military activity in Taiwan Strait. Semiconductor supply chain concerns rising.',
+                time: '1 hour ago',
+                impact: {
+                    'Gold': { direction: 'up', magnitude: '+5%', reasoning: 'Major safe haven rush' },
+                    'Oil': { direction: 'up', magnitude: '+6%', reasoning: 'Asian supply route concerns' },
+                    'Bitcoin': { direction: 'down', magnitude: '-4%', reasoning: 'Risk-off, potential internet disruptions' },
+                    'Silver': { direction: 'up', magnitude: '+4%', reasoning: 'Industrial + safe haven demand' }
+                }
+            },
+            {
+                id: 4,
+                region: 'Eastern Europe',
+                title: 'Russia Sanctions Expansion',
+                severity: 'high',
+                description: 'G7 countries implementing additional sanctions on Russian energy sector. Alternative payment methods being explored.',
+                time: '8 hours ago',
+                impact: {
+                    'Bitcoin': { direction: 'up', magnitude: '+6%', reasoning: 'Sanctions evasion tool, increased adoption' },
+                    'Natural Gas': { direction: 'up', magnitude: '+12%', reasoning: 'Supply constraints in Europe' },
+                    'Wheat': { direction: 'up', magnitude: '+8%', reasoning: 'Black Sea grain export concerns' },
+                    'Gold': { direction: 'up', magnitude: '+3%', reasoning: 'De-dollarization trend' }
+                }
+            },
+            {
+                id: 5,
+                region: 'Latin America',
+                title: 'Argentina Adopts Bitcoin-Friendly Policies',
+                severity: 'moderate',
+                description: 'New government announces pro-cryptocurrency stance. Central bank restrictions being lifted.',
+                time: '12 hours ago',
+                impact: {
+                    'Bitcoin': { direction: 'up', magnitude: '+3%', reasoning: 'National adoption, inflation hedge' },
+                    'Stablecoins': { direction: 'up', magnitude: '+5%', reasoning: 'USD alternative for citizens' },
+                    'Lithium': { direction: 'up', magnitude: '+2%', reasoning: 'Mining investment climate improvement' }
+                }
+            },
+            {
+                id: 6,
+                region: 'Africa',
+                title: 'Sahel Region Instability',
+                severity: 'moderate',
+                description: 'Political instability in West African gold-producing nations. Mining operations affected.',
+                time: '6 hours ago',
+                impact: {
+                    'Gold': { direction: 'up', magnitude: '+4%', reasoning: 'Supply disruption from 10% of global production' },
+                    'Uranium': { direction: 'up', magnitude: '+6%', reasoning: 'Niger production concerns' },
+                    'Cocoa': { direction: 'up', magnitude: '+7%', reasoning: 'Ivory Coast supply concerns' }
+                }
+            }
+        ];
+
+        // Regional risk levels
+        const regionalRisks = [
+            { region: 'Middle East', flag: '🇸🇦', risk: 85, level: 'critical', factors: ['Shipping disruptions', 'Iran tensions', 'Oil supply'] },
+            { region: 'Eastern Europe', flag: '🇺🇦', risk: 80, level: 'critical', factors: ['Ongoing conflict', 'Sanctions', 'Energy crisis'] },
+            { region: 'Asia-Pacific', flag: '🇨🇳', risk: 75, level: 'high', factors: ['Taiwan tensions', 'Trade disputes', 'Tech restrictions'] },
+            { region: 'North America', flag: '🇺🇸', risk: 35, level: 'low', factors: ['Election uncertainty', 'Debt ceiling', 'Immigration'] },
+            { region: 'Europe', flag: '🇪🇺', risk: 55, level: 'moderate', factors: ['Energy dependence', 'Migration', 'Regulation'] },
+            { region: 'Latin America', flag: '🇧🇷', risk: 45, level: 'moderate', factors: ['Political instability', 'Inflation', 'Debt'] },
+            { region: 'Africa', flag: '🌍', risk: 60, level: 'moderate', factors: ['Coups', 'Resource conflicts', 'Climate'] },
+            { region: 'South Asia', flag: '🇮🇳', risk: 50, level: 'moderate', factors: ['Border disputes', 'Water conflicts', 'Terrorism'] }
+        ];
+
+        // Cryptocurrency impact predictions
+        const cryptoImpacts = [
+            { name: 'Bitcoin (BTC)', change: '-2.3%', direction: 'down', reasoning: 'Risk-off sentiment dominates short-term' },
+            { name: 'Ethereum (ETH)', change: '-1.8%', direction: 'down', reasoning: 'Following BTC, but regulations support long-term' },
+            { name: 'Ripple (XRP)', change: '+1.2%', direction: 'up', reasoning: 'Cross-border payment demand rises' },
+            { name: 'Solana (SOL)', change: '-3.5%', direction: 'down', reasoning: 'Higher risk asset, sells first' },
+            { name: 'Stablecoins', change: '+8.4%', direction: 'up', reasoning: 'Flight to safety within crypto' },
+            { name: 'Monero (XMR)', change: '+4.7%', direction: 'up', reasoning: 'Privacy demand rises with sanctions' }
+        ];
+
+        // Commodity impact predictions
+        const commodityImpacts = [
+            { name: 'Gold', change: '+4.8%', direction: 'up', reasoning: 'Classic safe haven, geopolitical hedge' },
+            { name: 'Oil (Brent)', change: '+6.2%', direction: 'up', reasoning: 'Supply disruptions, shipping costs' },
+            { name: 'Natural Gas', change: '+9.1%', direction: 'up', reasoning: 'European energy crisis intensifies' },
+            { name: 'Wheat', change: '+5.3%', direction: 'up', reasoning: 'Black Sea export concerns' },
+            { name: 'Silver', change: '+3.9%', direction: 'up', reasoning: 'Industrial + safe haven hybrid' },
+            { name: 'Copper', change: '-1.2%', direction: 'down', reasoning: 'Economic slowdown fears' },
+            { name: 'Lithium', change: '+2.8%', direction: 'up', reasoning: 'EV transition continues despite volatility' },
+            { name: 'Uranium', change: '+5.7%', direction: 'up', reasoning: 'Nuclear energy push, supply concerns' }
+        ];
+
+        // Render functions
+        function renderEvents() {
+            const container = document.getElementById('activeEvents');
+            container.innerHTML = '';
+
+            geopoliticalEvents.forEach(event => {
+                const severityClass = `event-${event.severity}`;
+                const impactClass = `impact-${event.severity}`;
+
+                const impactHTML = Object.entries(event.impact).map(([asset, data]) => {
+                    const directionClass = data.direction === 'up' ? 'up' : data.direction === 'down' ? 'down' : 'neutral';
+                    return `
+                        <div class="prediction-item">
+                            <span class="prediction-asset">${asset}:</span>
+                            <span class="prediction-direction ${directionClass}">
+                                ${data.direction === 'up' ? '↑' : data.direction === 'down' ? '↓' : '↔'} ${data.magnitude}
+                            </span>
+                        </div>
+                        <div style="font-size: 0.85em; color: #94a3b8; margin-left: 10px; margin-bottom: 8px;">
+                            ${data.reasoning}
+                        </div>
+                    `;
+                }).join('');
+
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-title">${event.region}</div>
+                        <div class="impact-badge ${impactClass}">${event.severity.toUpperCase()}</div>
+                    </div>
+                    <div class="event-item ${severityClass}">
+                        <div class="event-header">
+                            <div class="event-title">${event.title}</div>
+                            <div class="event-time">${event.time}</div>
+                        </div>
+                        <div class="event-description">${event.description}</div>
+                        <div class="impact-prediction">
+                            <div class="prediction-header">📊 Predicted Market Impact:</div>
+                            ${impactHTML}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function renderRegionalRisks() {
+            const container = document.getElementById('regionalRisk');
+            container.innerHTML = '';
+
+            regionalRisks.forEach(region => {
+                const riskClass = `risk-fill-${region.level}`;
+                const card = document.createElement('div');
+                card.className = 'region-card';
+                card.innerHTML = `
+                    <div class="region-header">
+                        <div>
+                            <span style="font-size: 2em; margin-right: 10px;">${region.flag}</span>
+                            <span class="region-name">${region.region}</span>
+                        </div>
+                        <span class="risk-level risk-${region.level}" style="font-size: 0.9em; padding: 5px 12px;">
+                            ${region.level.toUpperCase()}
+                        </span>
+                    </div>
+                    <div class="risk-meter">
+                        <div class="risk-fill ${riskClass}" style="width: ${region.risk}%"></div>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <strong style="color: #cbd5e1;">Key Factors:</strong>
+                        <ul style="margin-left: 20px; margin-top: 8px; color: #94a3b8;">
+                            ${region.factors.map(f => `<li>${f}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function renderCryptoImpact() {
+            const container = document.getElementById('cryptoImpact');
+            container.innerHTML = '';
+
+            cryptoImpacts.forEach(crypto => {
+                const directionClass = crypto.direction;
+                const box = document.createElement('div');
+                box.className = 'commodity-box';
+                box.innerHTML = `
+                    <div class="commodity-name">${crypto.name}</div>
+                    <div class="commodity-change ${directionClass}">
+                        ${crypto.direction === 'up' ? '↑' : '↓'} ${crypto.change}
+                    </div>
+                    <div style="font-size: 0.85em; color: #94a3b8; margin-top: 10px; line-height: 1.4;">
+                        ${crypto.reasoning}
+                    </div>
+                `;
+                container.appendChild(box);
+            });
+        }
+
+        function renderCommodityImpact() {
+            const container = document.getElementById('commodityImpact');
+            container.innerHTML = '';
+
+            commodityImpacts.forEach(commodity => {
+                const directionClass = commodity.direction;
+                const box = document.createElement('div');
+                box.className = 'commodity-box';
+                box.innerHTML = `
+                    <div class="commodity-name">${commodity.name}</div>
+                    <div class="commodity-change ${directionClass}">
+                        ${commodity.direction === 'up' ? '↑' : '↓'} ${commodity.change}
+                    </div>
+                    <div style="font-size: 0.85em; color: #94a3b8; margin-top: 10px; line-height: 1.4;">
+                        ${commodity.reasoning}
+                    </div>
+                `;
+                container.appendChild(box);
+            });
+        }
+
+        // Calculate overall risk level
+        function updateGlobalRisk() {
+            const criticalEvents = geopoliticalEvents.filter(e => e.severity === 'critical').length;
+            const highEvents = geopoliticalEvents.filter(e => e.severity === 'high').length;
+            
+            let level = 'LOW';
+            let levelClass = 'risk-low';
+            
+            if (criticalEvents >= 2 || highEvents >= 3) {
+                level = 'CRITICAL';
+                levelClass = 'risk-critical';
+            } else if (criticalEvents >= 1 || highEvents >= 2) {
+                level = 'HIGH';
+                levelClass = 'risk-high';
+            } else if (highEvents >= 1) {
+                level = 'MODERATE';
+                levelClass = 'risk-moderate';
+            }
+            
+            const riskElement = document.getElementById('globalRisk');
+            riskElement.textContent = level;
+            riskElement.className = 'risk-level ' + levelClass;
+        }
+
+        // Initialize
+        function init() {
+            renderEvents();
+            renderRegionalRisks();
+            renderCryptoImpact();
+            renderCommodityImpact();
+            updateGlobalRisk();
+        }
+
+        // Auto-refresh every 5 minutes
+        setInterval(() => {
+            // In production, fetch new data from APIs
+            init();
+        }, 300000);
+
+        // Initial load
+        init();
+    </script>
+</body>
+</html>
